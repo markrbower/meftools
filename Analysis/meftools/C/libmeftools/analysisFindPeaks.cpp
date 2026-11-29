@@ -176,7 +176,7 @@ void analysisFindPeaks::compute() {
 			rawValueString.resize( rawValueString.size() - 1 );
 //			cout << "valueString: " << valueString << endl;
 //			cout << "rawValueString: " << rawValueString << endl;
-			entry.insert( {"waveform", valueString} );
+			entry.insert( {"data", valueString} );
 			entry.insert( {"peakValue", to_string( analysisFindPeaks::circbuf->getMid() )} );
 			entry.insert( {"time", to_string(analysisFindPeaks::circbuf->getTime())} );
 			// Comupte KB
