@@ -30,7 +30,7 @@ int main(int argc, const char * argv[]) {
 	// Set any case- or run-specific variables here.
 	// If set here, they will not be over-written in the Analysis constructor.
 	asf.set( "analysisName", "findPeaks" );
-	asf.set( "databaseName", "test" );
+	asf.set( "databaseName", "findPeaks" );
 	asf.set( "filename", argv[1] );
 	asf.set( "password", "blah" );
 	asf.set( "subject", argv[2] );

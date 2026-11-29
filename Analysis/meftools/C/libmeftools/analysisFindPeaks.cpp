@@ -103,8 +103,8 @@ void analysisFindPeaks::compute() {
 	list<map<string,string>> constraints;
 	map<string,string> entry;
 	map<string,string> constraint;
-	entry.insert( {"subject", csv.subject} );
-	entry.insert( {"session", csv.session} );
+//	entry.insert( {"subject", csv.subject} );
+//	entry.insert( {"session", csv.session} );
 	int MySQLbufferLimit = 1000;
         long long stepSize = info->getStepSize();
 	CircularBufferMEF_allPeaks* rawbuf = (CircularBufferMEF_allPeaks*)(circbuf->duplicate());
