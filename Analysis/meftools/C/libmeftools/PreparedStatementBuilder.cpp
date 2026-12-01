@@ -187,6 +187,7 @@ void PreparedStatementBuilder::bind( void* up, string key, string value ) {
 
 	// Call the appropriate add function
 	if ( datatype.starts_with("varchar") ) {
+		cout << "varchar length: " << value.length() << endl;
 		up = new char[ value.length() + 1 ];
 		std::strcpy( (char*)up, value.c_str() );
                 binding[counter].buffer_type = MYSQL_TYPE_STRING;
@@ -245,11 +246,10 @@ void PreparedStatementBuilder::bind( void* up, string key, string value ) {
 }
 
 MYSQL_STMT* PreparedStatementBuilder::generateStatement() {
-	cout << "Into PSB::generateStatement" << endl;
         int status;
+	cout << "Into PSB::generateStatement" << endl;
 
 	// How can I check that "stmt" exists and "binding" exists and has values?
-
 	try {
         	status = mysql_stmt_bind_param(stmt, binding);
 	} catch ( const char* msg ) {
