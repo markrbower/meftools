@@ -27,6 +27,10 @@ vector<int> decomp_mef( string f, long long s0, long long s1, string p );
 
 using namespace std;
 
+void assign(AlgorithmSpecificFactory*& p, AlgorithmSpecificFactory* value) {
+    p = value;
+}
+
 analysisFindPeaks::analysisFindPeaks( AlgorithmSpecificFactory asf_ ) {
 	cout << "analysisFindPeaks constructor." << endl;
 	asf = &asf_;
@@ -59,14 +63,14 @@ analysisFindPeaks::analysisFindPeaks( AlgorithmSpecificFactory asf_ ) {
 	dba     = asf->getDatabaseAccessor();
 	cout << "analysisFindPeaks: done with creating objects." << endl;
 	// Prepare the database to receive events. Store the required IDs for later use.
-	map<string,string> reqs = {  	{"subjects_name", asf->get("subject") },
-					{"subjects_species", asf->get("species")},
-					{"experiments_name", asf->get("experiment")},
-					{"collections_name", asf->get("collectionName")},
-					{"collections_date", asf->get("collectionDate")},
-					{"collections_place", asf->get("collectionPlace")},
-					{"sources_name", asf->get("source")}
-				  };
+	reqs = {  	{"subjects_name", asf->get("subject") },
+			{"subjects_species", asf->get("species")},
+			{"experiments_name", asf->get("experiment")},
+			{"collections_name", asf->get("collectionName")},
+			{"collections_date", asf->get("collectionDate")},
+			{"collections_place", asf->get("collectionPlace")},
+			{"sources_name", asf->get("source")}
+		  };
 	cout << "analysisFindPeaks: collections_place: " << reqs["collections_place"] << endl;
 	// eventsIDs is currently defined in the .h file, but should be more general.
 	cout << "Preparing for events." << endl;
@@ -103,8 +107,10 @@ void analysisFindPeaks::compute() {
 	list<map<string,string>> constraints;
 	map<string,string> entry;
 	map<string,string> constraint;
-//	entry.insert( {"subject", csv.subject} );
-//	entry.insert( {"session", csv.session} );
+	cout << "Set entries." << endl;
+	entry.insert( {"name", reqs["subject"]} );
+	entry.insert( {"label", "IIS"} );
+	cout << "Entries set." << endl;
 	int MySQLbufferLimit = 1000;
         long long stepSize = info->getStepSize();
 	CircularBufferMEF_allPeaks* rawbuf = (CircularBufferMEF_allPeaks*)(circbuf->duplicate());
@@ -156,26 +162,19 @@ void analysisFindPeaks::compute() {
 	            if ( analysisFindPeaks::circbuf->isPeak() ) {
                         cout << i << " is a peak" << endl;
 			vector<double> values = analysisFindPeaks::circbuf->getBuffer();
-//			cout << "Got values." << endl;
 			vector<double> raw_values = rawbuf->getBuffer();
-//                        cout << "Got raw values." << endl;
 			string valueString;
 			for ( auto v: values ) {
-//				cout << v << endl;
 				snprintf( charArray, 12, "%.3f,", v );
 				valueString.append( charArray );
 			}
 			string rawValueString;
 			for ( auto v: raw_values ) {
-//				cout << v << endl;
 				snprintf( charArray, 12, "%.3f,", v );
 				rawValueString.append( charArray );
 			}
-//                        cout << "resize" << endl;
 			valueString.resize( valueString.size() - 1 );
 			rawValueString.resize( rawValueString.size() - 1 );
-//			cout << "valueString: " << valueString << endl;
-//			cout << "rawValueString: " << rawValueString << endl;
 			entry.insert( {"data", valueString} );
 			entry.insert( {"peakValue", to_string( analysisFindPeaks::circbuf->getMid() )} );
 			entry.insert( {"time", to_string(analysisFindPeaks::circbuf->getTime())} );
@@ -186,6 +185,7 @@ void analysisFindPeaks::compute() {
 			// Set the unique constraints: dbIDsource and KB.
 			constraint.insert( {"KB", to_string(KB)} );
 			constraint.insert( {"dbIDsource", eventsIDs["dbIDsource"]} ); 
+			constraint.insert( {"dbIDcollection", eventsIDs["dbIDcollection"]} ); 
 			constraints.push_back( constraint );	
                         // Check whether buffers should be written to MySQL
 			if ( insertThese.size() > MySQLbufferLimit ) {
