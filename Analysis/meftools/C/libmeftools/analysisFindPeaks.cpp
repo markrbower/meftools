@@ -59,7 +59,7 @@ analysisFindPeaks::analysisFindPeaks( AlgorithmSpecificFactory asf_ ) {
 	dba     = asf->getDatabaseAccessor();
 	cout << "analysisFindPeaks: done with creating objects." << endl;
 	// Prepare the database to receive events. Store the required IDs for later use.
-	map<string,string> reqs = {  	{"subjects_name", asf->get("subject") },
+	map<string,string> reqs_ = {  	{"subjects_name", asf->get("subject") },
 					{"subjects_species", asf->get("species")},
 					{"experiments_name", asf->get("experiment")},
 					{"collections_name", asf->get("collectionName")},
@@ -67,6 +67,7 @@ analysisFindPeaks::analysisFindPeaks( AlgorithmSpecificFactory asf_ ) {
 					{"collections_place", asf->get("collectionPlace")},
 					{"sources_name", asf->get("source")}
 				  };
+	reqs = reqs_;
 	cout << "analysisFindPeaks: collections_place: " << reqs["collections_place"] << endl;
 	// eventsIDs is currently defined in the .h file, but should be more general.
 	cout << "Preparing for events." << endl;
@@ -103,7 +104,7 @@ void analysisFindPeaks::compute() {
 	list<map<string,string>> constraints;
 	map<string,string> entry;
 	map<string,string> constraint;
-//	entry.insert( {"subject", csv.subject} );
+	entry.insert( {"name", reqs["subjects_name"]} );
 //	entry.insert( {"session", csv.session} );
 	int MySQLbufferLimit = 1000;
         long long stepSize = info->getStepSize();
