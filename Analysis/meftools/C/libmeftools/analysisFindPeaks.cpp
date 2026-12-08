@@ -105,7 +105,6 @@ void analysisFindPeaks::compute() {
 	map<string,string> entry;
 	map<string,string> constraint;
 	entry.insert( {"name", reqs["subjects_name"]} );
-//	entry.insert( {"session", csv.session} );
 	int MySQLbufferLimit = 1000;
         long long stepSize = info->getStepSize();
 	CircularBufferMEF_allPeaks* rawbuf = (CircularBufferMEF_allPeaks*)(circbuf->duplicate());
@@ -180,6 +179,8 @@ void analysisFindPeaks::compute() {
 			entry.insert( {"data", valueString} );
 			entry.insert( {"peakValue", to_string( analysisFindPeaks::circbuf->getMid() )} );
 			entry.insert( {"time", to_string(analysisFindPeaks::circbuf->getTime())} );
+			entry.insert( {"dbIDsource", eventsIDs["dbIDsource"]} ); 
+			entry.insert( {"dbIDcollection", eventsIDs["dbIDcollection"]} ); 
 			// Comupte KB
 			int KB = rawbuf->computeKB();
 			entry.insert( {"KB", to_string(KB)} );
@@ -187,6 +188,7 @@ void analysisFindPeaks::compute() {
 			// Set the unique constraints: dbIDsource and KB.
 			constraint.insert( {"KB", to_string(KB)} );
 			constraint.insert( {"dbIDsource", eventsIDs["dbIDsource"]} ); 
+			constraint.insert( {"dbIDcollection", eventsIDs["dbIDcollection"]} ); 
 			constraints.push_back( constraint );	
                         // Check whether buffers should be written to MySQL
 			if ( insertThese.size() > MySQLbufferLimit ) {
