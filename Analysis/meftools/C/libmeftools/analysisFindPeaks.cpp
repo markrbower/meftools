@@ -62,6 +62,7 @@ analysisFindPeaks::analysisFindPeaks( AlgorithmSpecificFactory asf_ ) {
 	map<string,string> reqs_ = {  	{"subjects_name", asf->get("subject") },
 					{"subjects_species", asf->get("species")},
 					{"experiments_name", asf->get("experiment")},
+					{"events_label", asf->get("signalType")},
 					{"collections_name", asf->get("collectionName")},
 					{"collections_date", asf->get("collectionDate")},
 					{"collections_place", asf->get("collectionPlace")},
@@ -104,7 +105,7 @@ void analysisFindPeaks::compute() {
 	list<map<string,string>> constraints;
 	map<string,string> entry;
 	map<string,string> constraint;
-	entry.insert( {"name", reqs["subjects_name"]} );
+	entry["name"] = reqs["subjects_name"];
 	int MySQLbufferLimit = 1000;
         long long stepSize = info->getStepSize();
 	CircularBufferMEF_allPeaks* rawbuf = (CircularBufferMEF_allPeaks*)(circbuf->duplicate());
@@ -149,10 +150,10 @@ void analysisFindPeaks::compute() {
 
                 for ( int i=0; i<uv_signal.size(); i++ ) {
                 //for ( int i=0; i<zeroPhaseFiltered.size(); i++ ) {
-                    cout << "i: " << i << "\t" << uv_signal[i] << endl;
+//                    cout << "i: " << i << "\t" << uv_signal[i] << endl;
                     analysisFindPeaks::circbuf->push( uv_signal[i] );
 		    rawbuf->push( data[i] );
-                    cout << "pushed back" << endl;
+//                    cout << "pushed back" << endl;
 	            if ( analysisFindPeaks::circbuf->isPeak() ) {
                         cout << i << " is a peak" << endl;
 			vector<double> values = analysisFindPeaks::circbuf->getBuffer();
@@ -176,19 +177,21 @@ void analysisFindPeaks::compute() {
 			rawValueString.resize( rawValueString.size() - 1 );
 //			cout << "valueString: " << valueString << endl;
 //			cout << "rawValueString: " << rawValueString << endl;
-			entry.insert( {"data", valueString} );
-			entry.insert( {"peakValue", to_string( analysisFindPeaks::circbuf->getMid() )} );
-			entry.insert( {"time", to_string(analysisFindPeaks::circbuf->getTime())} );
-			entry.insert( {"dbIDsource", eventsIDs["dbIDsource"]} ); 
-			entry.insert( {"dbIDcollection", eventsIDs["dbIDcollection"]} ); 
+			entry["data"] = valueString;
+			entry["peakValue"] = to_string( analysisFindPeaks::circbuf->getMid() );
+			entry["time"] = to_string(analysisFindPeaks::circbuf->getTime());
+			entry["dbIDsource"] = eventsIDs["dbIDsource"]; 
+			entry["dbIDcollection"] = eventsIDs["dbIDcollection"]; 
+			entry["label"] = reqs["events_label"]; 
 			// Comupte KB
 			int KB = rawbuf->computeKB();
-			entry.insert( {"KB", to_string(KB)} );
+			cout << "KB: " << KB << endl;
+			entry["KB"] = to_string(KB);
 			insertThese.push_back( entry );
 			// Set the unique constraints: dbIDsource and KB.
-			constraint.insert( {"KB", to_string(KB)} );
-			constraint.insert( {"dbIDsource", eventsIDs["dbIDsource"]} ); 
-			constraint.insert( {"dbIDcollection", eventsIDs["dbIDcollection"]} ); 
+			constraint["KB"] = to_string(KB);
+			constraint["dbIDsource"] = eventsIDs["dbIDsource"]; 
+			constraint["dbIDcollection"] = eventsIDs["dbIDcollection"]; 
 			constraints.push_back( constraint );	
                         // Check whether buffers should be written to MySQL
 			if ( insertThese.size() > MySQLbufferLimit ) {

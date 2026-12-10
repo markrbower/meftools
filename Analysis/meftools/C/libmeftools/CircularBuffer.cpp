@@ -45,6 +45,7 @@ void CircularBuffer::push(double val) {
 	        tail  = (tail + 1)  % capacity;
 		mid   = (mid + 1)   % capacity;
 		midSample++;
+//		cout << "midSample: " << midSample << endl;
         } else {
 		buffer.push_back(val);
 		count++;
@@ -52,6 +53,7 @@ void CircularBuffer::push(double val) {
 		if ( count % 2 ) { // size() is odd
 			mid = (mid + 1) % capacity;
 			midSample++;
+//			cout << "midSample: " << midSample << endl;
 		}	
 	}
 }
