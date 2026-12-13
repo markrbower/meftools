@@ -189,23 +189,24 @@ bool DatabaseAccessor::write( string tableName, list<map<string,string>> insertT
 	vector<void*> uniquePtr;
 	uniquePtr.reserve( insertThese.front().size() );
 
-	if ( !builder.getInitialized() ) {
-	        cout << "DatabaseAccessor initializes the PreparedStatementBuilder." << endl;
-		map<string,string> typeMap = getColumnTypes( tableName );
-		builder = PreparedStatementBuilder( conn, tableName, insertThese, typeMap );
-	}
+//	if ( !builder.getInitialized() ) {
+//	        cout << "DatabaseAccessor initializes the PreparedStatementBuilder." << endl;
+//		map<string,string> typeMap = getColumnTypes( tableName );
+//		builder = PreparedStatementBuilder( conn, tableName, insertThese, typeMap );
+//	}
 
 	int count=0;
 	list<map<string,string>>::iterator it = insertThese.begin();
         // Iterate through the list
 	cout << "Starting iteration." << endl;
         while (it != insertThese.end()) {
-		builder.clear();
-		for ( const auto& [key,value] : *it ) {
-			void* tmp = static_cast<void*>(uniquePtr[count]);
-			builder.addEntry( key, value, tmp );
-		}
-		persist( builder );
+		write( tableName, *it );
+//		builder.clear();
+//		for ( const auto& [key,value] : *it ) {
+//			void* tmp = static_cast<void*>(uniquePtr[count]);
+//			builder.addEntry( key, value, tmp );
+//		}
+//		persist( builder );
 		it++;
 	}
 	return 1;

@@ -54,7 +54,8 @@ PreparedStatementBuilder::PreparedStatementBuilder(MYSQL* conn, string tableName
 void PreparedStatementBuilder::generateQuery( string tableName, map<string,string> thisMap, map<string,string> uniqueMap ) {
         queryPrefix  = "INSERT INTO " + tableName + " \(";
 	queryMid     = " SELECT ";
-        queryPostfix = " FROM dual WHERE NOT EXISTS (SELECT * FROM " + tableName + " WHERE ";
+//        queryPostfix = " FROM dual WHERE NOT EXISTS (SELECT * FROM " + tableName + " WHERE ";
+        queryPostfix = " WHERE NOT EXISTS (SELECT 1 FROM " + tableName + " WHERE ";
 
 	// Prefix "INSERT" and Mid "SELECT"
 	int firstTimeFlag = 1;
@@ -84,11 +85,9 @@ void PreparedStatementBuilder::generateQuery( string tableName, map<string,strin
 		queryPostfix.append( key );
 		queryPostfix.append( " = " );
 		if ( key.starts_with("dbID") ) {
-			queryPostfix.append( "'" );
-			queryPostfix.append( value );
-			queryPostfix.append( "'" );
+			queryPostfix.append( "uuid_to_bin(?)" );
 		} else {
-			queryPostfix.append( value );
+			queryPostfix.append( "?" );
 		}
 	}
 	queryPostfix.append( " );" );
@@ -148,7 +147,7 @@ int PreparedStatementBuilder::getInitialized() {
 
 string PreparedStatementBuilder::getType( string colName ) {
 	if( typeMap.find(colName) != typeMap.end() ) { // key found in map
-		cout << "Column: " << colName << "\t" << typeMap[colName] << endl;
+//		cout << "Column: " << colName << "\t" << typeMap[colName] << endl;
 		return typeMap[colName];
 	} else {
 		cout << "PreparedStatementBuilder::getType :: type not found for " << colName << endl;
@@ -167,13 +166,13 @@ void PreparedStatementBuilder::clear() {
 // Looking at "analysisFindPeaks.cpp", the answer is "yes": entries and uniques will be stored outside of this.
 //
 void PreparedStatementBuilder::addEntry( string key, string value, void* up ) {
-	cout << "addEntry " << counter << "\t" << key << "\t" << value << endl;
+//	cout << "addEntry " << counter << "\t" << key << "\t" << value << endl;
 	bind( up, key, value );
         counter++;
 }
 
 void PreparedStatementBuilder::addUnique( string key, string value, void* up ) {
-	cout << "addUnique " << counter << "\t" << key << "\t" << value << endl;
+//	cout << "addUnique " << counter << "\t" << key << "\t" << value << endl;
 	bind( up, key, value );
         counter++;
 }
@@ -184,11 +183,11 @@ void PreparedStatementBuilder::bind( void* up, string key, string value ) {
 	unsigned long varcharLength;
 	// Find the data type
 	string datatype = getType( key );
-	cout << "bind " << counter << "\t" << key << "\t" << value << "\t" << datatype << endl;
+//	cout << "bind " << counter << "\t" << key << "\t" << value << "\t" << datatype << endl;
 
 	// Call the appropriate add function
 	if ( datatype.starts_with("varchar") ) {
-		cout << "varchar length: " << value.length() << endl;
+		//cout << "varchar length: " << value.length() << endl;
 		up = new char[ value.length() + 1 ];
 		std::strcpy( (char*)up, value.c_str() );
                 binding[counter].buffer_type = MYSQL_TYPE_STRING;
@@ -224,7 +223,7 @@ void PreparedStatementBuilder::bind( void* up, string key, string value ) {
                 	value.erase(0, pos + delimiter.length());
     		}
     		tokens.push_back(value);
-		cout << "DATE values in order: " << tokens[0] << "\t" << tokens[1] << "\t" << tokens[2] << endl;
+		//cout << "DATE values in order: " << tokens[0] << "\t" << tokens[1] << "\t" << tokens[2] << endl;
 		ts->day = std::stoul( tokens[2] );
 		ts->month = std::stoul( tokens[1] );
 		ts->year = std::stoul( tokens[0] );
