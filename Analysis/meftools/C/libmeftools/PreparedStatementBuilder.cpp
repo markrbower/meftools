@@ -38,8 +38,17 @@ PreparedStatementBuilder::PreparedStatementBuilder(MYSQL* conn, string tableName
 }
 
 PreparedStatementBuilder::PreparedStatementBuilder(MYSQL* conn, string tableName, map<string,string> insertThese, map<string,string> typeMap_, map<string,string> uniqueThese ) {
+	cout << "Entering PreparedStatementBuilder constructor." << endl;
+	initialized = 1;
+	int numberOfBindings = insertThese.size() + uniqueThese.size();
+	binding = (MYSQL_BIND*)malloc( numberOfBindings * sizeof(MYSQL_BIND) );
+        memset(binding, 0, sizeof(binding));
+	stmt = mysql_stmt_init(conn);
+        
+	typeMap = typeMap_;
 
-
+	generateQuery( tableName, insertThese, uniqueThese );
+	cout << "Leaving PreparedStatementBuilder constructor." << endl;
 }
 
 PreparedStatementBuilder::PreparedStatementBuilder(MYSQL* conn, string tableName, list< map<string,string> > insertThese, map<string,string> typeMap_, list< map<string,string> > uniqueThese ) {
