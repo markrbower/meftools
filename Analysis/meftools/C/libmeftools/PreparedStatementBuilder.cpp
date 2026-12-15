@@ -37,6 +37,11 @@ PreparedStatementBuilder::PreparedStatementBuilder(MYSQL* conn, string tableName
 	cout << "Leaving PreparedStatementBuilder constructor." << endl;
 }
 
+PreparedStatementBuilder::PreparedStatementBuilder(MYSQL* conn, string tableName, map<string,string> insertThese, map<string,string> typeMap_, map<string,string> uniqueThese ) {
+
+
+}
+
 PreparedStatementBuilder::PreparedStatementBuilder(MYSQL* conn, string tableName, list< map<string,string> > insertThese, map<string,string> typeMap_, list< map<string,string> > uniqueThese ) {
 	cout << "Entering PreparedStatementBuilder constructor." << endl;
 	initialized = 1;
