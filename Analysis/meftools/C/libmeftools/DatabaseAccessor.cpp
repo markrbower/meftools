@@ -186,34 +186,35 @@ bool DatabaseAccessor::write( string tableName, map<string,string> insertThis ) 
 }
 
 bool DatabaseAccessor::write( string tableName, list<map<string,string>> insertThese ) {
-	vector<void*> uniquePtr;
-	uniquePtr.reserve( insertThese.front().size() );
+//	vector<void*> uniquePtr;
+//	uniquePtr.reserve( insertThese.front().size() );
 
-	if ( !builder.getInitialized() ) {
-	        cout << "DatabaseAccessor initializes the PreparedStatementBuilder." << endl;
-		map<string,string> typeMap = getColumnTypes( tableName );
-		builder = PreparedStatementBuilder( conn, tableName, insertThese, typeMap );
-	}
+//	if ( !builder.getInitialized() ) {
+//	        cout << "DatabaseAccessor initializes the PreparedStatementBuilder." << endl;
+//		map<string,string> typeMap = getColumnTypes( tableName );
+//		builder = PreparedStatementBuilder( conn, tableName, insertThese, typeMap );
+//	}
 
-	int count=0;
+//	int count=0;
 	list<map<string,string>>::iterator it = insertThese.begin();
         // Iterate through the list
 	cout << "Starting iteration." << endl;
         while (it != insertThese.end()) {
-		builder.clear();
-		for ( const auto& [key,value] : *it ) {
-			void* tmp = static_cast<void*>(uniquePtr[count]);
-			builder.addEntry( key, value, tmp );
-		}
-		persist( builder );
+		write( tableName, *it );
+//		builder.clear();
+//		for ( const auto& [key,value] : *it ) {
+//			void* tmp = static_cast<void*>(uniquePtr[count]);
+//			builder.addEntry( key, value, tmp );
+//		}
+//		persist( builder );
 		it++;
 	}
 	return 1;
 }
 
-bool DatabaseAccessor::write( string tableName, list<map<string,string>> insertThese, list<map<string,string>> uniqueValues ) {
+bool DatabaseAccessor::write( string tableName, map<string,string> insertThese, map<string,string> uniqueValues ) {
 	vector<void*> uniquePtr;
-	int totalValues = insertThese.front().size() + uniqueValues.front().size();
+	int totalValues = insertThese.size() + uniqueValues.size();
 	uniquePtr.reserve( totalValues );
 
 	if ( !builder.getInitialized() ) {
@@ -223,23 +224,27 @@ bool DatabaseAccessor::write( string tableName, list<map<string,string>> insertT
 	}
 
 	int count=0;
-	list<map<string,string>>::iterator it = insertThese.begin();
-	list<map<string,string>>::iterator itu = uniqueValues.begin();
+//	list<map<string,string>>::iterator it = insertThese.begin();
+//	list<map<string,string>>::iterator itu = uniqueValues.begin();
         // Iterate through the list
 	cout << "Starting iteration." << endl;
-        while (it != insertThese.end()) {
+//        while (it != insertThese.end()) {
 		builder.clear();
-		for ( const auto& [key,value] : *it ) {
+		for ( const auto& [key,value] : insertThese ) {
 			void* tmp = static_cast<void*>(uniquePtr[count]);
 			builder.addEntry( key, value, tmp );
 		}
-		for ( const auto& [key,value] : *itu ) {
+		for ( const auto& [key,value] : uniqueValues ) {
 			void* tmp = static_cast<void*>(uniquePtr[count]);
 			builder.addUnique( key, value, tmp );
 		}
 		persist( builder );
-		it++;
-	}
+//		it++;
+//	}
+	return 1;
+}
+
+bool DatabaseAccessor::write( string tableName, list<map<string,string>> insertThese, list<map<string,string>> uniqueValues ) {
 	return 1;
 }
 
