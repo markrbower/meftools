@@ -213,9 +213,8 @@ bool DatabaseAccessor::write( string tableName, list<map<string,string>> insertT
 }
 
 bool DatabaseAccessor::write( string tableName, map<string,string> insertThese, map<string,string> uniqueValues ) {
-	vector<void*> uniquePtr;
 	int totalValues = insertThese.size() + uniqueValues.size();
-	uniquePtr.reserve( totalValues );
+        void** uniquePtr = new void*[ totalValues ];
 
 	if ( !builder.getInitialized() ) {
 	        cout << "DatabaseAccessor initializes the PreparedStatementBuilder." << endl;
@@ -245,6 +244,16 @@ bool DatabaseAccessor::write( string tableName, map<string,string> insertThese, 
 }
 
 bool DatabaseAccessor::write( string tableName, list<map<string,string>> insertThese, list<map<string,string>> uniqueValues ) {
+	list<map<string,string>>::iterator it = insertThese.begin();
+	list<map<string,string>>::iterator itu = uniqueValues.begin();
+
+        // Iterate through the list
+	cout << "Starting iteration." << endl;
+        while (it != insertThese.end()) {
+		write( tableName, *it, *itu );
+		it++;
+		itu++;
+	}
 	return 1;
 }
 
