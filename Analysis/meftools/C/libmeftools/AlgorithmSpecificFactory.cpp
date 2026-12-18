@@ -61,36 +61,49 @@ map<string,string> AlgorithmSpecificFactory::prepareForEvents( map<string,string
 	static map<string,string> ids;
 //	DatabaseAccessor* dbacc = getDatabaseAccessor();
 	map<string,string> values;
+	map<string,string> constraints;
 	// subjects
 	values["name"] = inputs["subjects_name"];
 	values[ "species"] = inputs["subjects_species"];
-	dba->write( "subjects", values );
+	constraints["name"] = inputs["subjects_name"];
+	constraints[ "species"] = inputs["subjects_species"];
+	dba->write( "subjects", values, constraints );
 	string dbIDsubject = dba->getPreviousID( "subjects" );
 	ids[ "dbIDsubject" ] = dbIDsubject;
 	values.clear();
+	constraints.clear();
 	// experiments
 	values[ "name" ] = inputs["experiments_name"];
-	dba->write( "experiments", values );
+	constraints[ "name" ] = inputs["experiments_name"];
+	dba->write( "experiments", values, constraints );
 	string dbIDexperiment = dba->getPreviousID( "experiments" );
 	ids[ "dbIDexperiment" ] = dbIDexperiment;
 	values.clear();
+	constraints.clear();
 	// sources
 	values[ "name" ] = inputs["sources_name"];
 	values[ "dbIDsubject" ] = dbIDsubject;
-	dba->write( "sources", values );
+	constraints[ "name" ] = inputs["sources_name"];
+	constraints[ "dbIDsubject" ] = dbIDsubject;
+	dba->write( "sources", values, constraints );
 	string dbIDsource = dba->getPreviousID( "sources" );
 	ids[ "dbIDsource"  ] = dbIDsource;
 	values.clear();
+	constraints.clear();
 	// collections
 	values[ "name" ] = inputs["collections_name"];
 	values[ "dbIDsubject" ] = dbIDsubject;	
 	values[ "dbIDexperiment" ] = dbIDexperiment;
 	values[ "date" ] = inputs["collections_date"];
 	values[ "place" ] = inputs["collections_place"];
-	dba->write( "collections", values );
+	constraints[ "name" ] = inputs["collections_name"];
+	constraints[ "dbIDsubject" ] = dbIDsubject;	
+	constraints[ "dbIDexperiment" ] = dbIDexperiment;
+	dba->write( "collections", values, constraints );
 	string dbIDcollection = dba->getPreviousID( "collections" );
 	ids[ "dbIDcollection" ] = dbIDcollection;
 	values.clear();
+	constraints.clear();
 	return ids;
 }
 

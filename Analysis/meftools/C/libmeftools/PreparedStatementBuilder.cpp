@@ -98,11 +98,12 @@ void PreparedStatementBuilder::generateQuery( string tableName, map<string,strin
 		queryPostfix.append( key );
 		queryPostfix.append( " = " );
 		if ( key.starts_with("dbID") ) {
-			queryPostfix.append( "'" );
-			queryPostfix.append( value );
-			queryPostfix.append( "'" );
+			queryPostfix.append( "uuid_to_bin(?)" );
+//			queryPostfix.append( "'" );
+//			queryPostfix.append( value );
+//			queryPostfix.append( "'" );
 		} else {
-			queryPostfix.append( value );
+			queryPostfix.append( "?" );
 		}
 	}
 	queryPostfix.append( " );" );
